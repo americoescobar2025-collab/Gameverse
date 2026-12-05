@@ -78,11 +78,13 @@ public class LoginServlet extends HttpServlet {
         } catch (SQLException e) {
 
             getServletContext().log("Error al autenticar usuario.", e);
-
-            response.sendError(
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "No fue posible procesar el inicio de sesión."
+            request.setAttribute(
+                    "error",
+                    "No fue posible conectar con la base de datos. "
+                            + "Verifica MySQL y la tabla de usuarios."
             );
+            request.getRequestDispatcher("/WEB-INF/views/login.jsp")
+                    .forward(request, response);
         }
     }
 }

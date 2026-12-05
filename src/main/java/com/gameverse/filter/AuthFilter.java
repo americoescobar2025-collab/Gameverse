@@ -15,6 +15,8 @@ import com.gameverse.model.dto.Usuario;
 
 @WebFilter(urlPatterns = {
     "/inventario.xhtml",
+    "/inventario-prueba.xhtml",
+    "/cliente-api.jsp",
     "/videojuegos",
     "/catalogo",
     "/admin",
@@ -46,6 +48,9 @@ public class AuthFilter implements Filter {
                 && !"HEAD".equalsIgnoreCase(metodo)
                 && !"OPTIONS".equalsIgnoreCase(metodo);
         boolean rutaAdministrativa = ruta.contains("/admin")
+                || ruta.endsWith("/inventario.xhtml")
+                || ruta.endsWith("/inventario-prueba.xhtml")
+                || ruta.endsWith("/cliente-api.jsp")
                 || (rutaApi && escritura);
 
         if (rutaAdministrativa) {

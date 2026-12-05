@@ -12,7 +12,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.math.BigDecimal;
 
 @Controller
-@RequestMapping("/")
+@RequestMapping("/admin")
 public class AdminInventarioController {
 
     private final AdminVideojuegoService videojuegoService;

@@ -12,21 +12,7 @@
 
 <body>
 
-<header>
-    <a class="logo" href="${pageContext.request.contextPath}/">
-        GAME<span>VERSE</span>
-    </a>
-
-    <nav>
-    <a href="${pageContext.request.contextPath}/">Inicio</a>
-    <a href="${pageContext.request.contextPath}/catalogo">Catálogo</a>
-    <a href="${pageContext.request.contextPath}/#modulos">Módulos</a>
-    <a href="${pageContext.request.contextPath}/proximamente.jsp">Próximamente</a>
-    <a href="${pageContext.request.contextPath}/ofertas.jsp">Ofertas</a>
-    <a href="${pageContext.request.contextPath}/admin">Administración</a>
-    <a href="${pageContext.request.contextPath}/login">Iniciar sesión</a>
-</nav>
-</header>
+<%@ include file="/WEB-INF/views/cliente-header.jspf" %>
 
 <main>
 
@@ -52,49 +38,6 @@
             </a>
 
         </div>
-    </section>
-
-    <!-- Modulos del sistema -->
-    <section class="seccion" id="modulos">
-
-        <h2 class="section-title">Explora Gameverse</h2>
-
-        <div class="secciones">
-
-            <article class="card">
-                <div class="icon">🎮</div>
-                <h2>Catálogo</h2>
-                <p>Descubre los videojuegos disponibles.</p>
-                <a href="${pageContext.request.contextPath}/catalogo">
-                    Explorar catálogo →
-                </a>
-            </article>
-
-            <article class="card">
-                <div class="icon">👤</div>
-                <h2>Usuarios</h2>
-                <p>Administración de usuarios y cuentas.</p>
-                <span class="pendiente">En desarrollo</span>
-            </article>
-
-            <article class="card">
-                <div class="icon">📦</div>
-                <h2>Inventario</h2>
-                <p>Control de videojuegos y existencias.</p>
-                <a href="${pageContext.request.contextPath}/inventario.xhtml">
-                    Abrir inventario →
-                </a>
-            </article>
-
-            <article class="card">
-                <div class="icon">🛒</div>
-                <h2>Compras</h2>
-                <p>Gestiona tus compras y pedidos.</p>
-                <span class="pendiente">En desarrollo</span>
-            </article>
-
-        </div>
-
     </section>
 
     <!-- Presentacion de proximos lanzamientos -->

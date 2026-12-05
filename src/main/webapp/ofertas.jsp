@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -55,20 +56,7 @@
 <body>
 
 <!-- Navegacion principal -->
-<header>
-    <a class="logo" href="${pageContext.request.contextPath}/">
-        GAME<span>VERSE</span>
-    </a>
-
-    <nav>
-    <a href="${pageContext.request.contextPath}/">Inicio</a>
-    <a href="${pageContext.request.contextPath}/catalogo">Catálogo</a>
-    <a href="${pageContext.request.contextPath}/#modulos">Módulos</a>
-    <a href="${pageContext.request.contextPath}/proximamente.jsp">Próximamente</a>
-    <a href="${pageContext.request.contextPath}/ofertas.jsp">Ofertas</a>
-    <a href="${pageContext.request.contextPath}/login">Iniciar sesión</a>
-</nav>
-</header>
+<%@ include file="/WEB-INF/views/cliente-header.jspf" %>
 
 <main>
 

@@ -116,7 +116,12 @@ model/dao/
 - Inyectar `VideojuegoService` para listar, buscar, crear, actualizar y eliminar videojuegos. `buscarPorId` devuelve `Optional`; `crear` requiere ID `0`, persiste el videojuego y asigna el ID generado al mismo objeto. Las validaciones inválidas lanzan `IllegalArgumentException`; los errores JDBC se propagan como `InventoryPersistenceException`.
 - Inyectar `InventoryService` para `obtenerInventario`, `buscarPorId`, `ajustarStock` y `actualizarStock`. `ajustarStock(id, cambio)` aplica un cambio incremental; `actualizarStock(id, nuevoStock)` establece el valor absoluto. Ambos rechazan IDs inválidos y stock resultante negativo.
 - Reutilizar `UsuarioService.registrar`, `listarUsuarios` y `buscarUsuario`. El registro devuelve el ID; el modelo `Usuario` solo contiene datos públicos. `SQLException` puede señalar errores de persistencia, incluido un correo duplicado. No exponer ni registrar contraseñas o hashes.
-- Para preparar MySQL, importar `database/fase3_usuarios.sql` sobre `gameverse_db`; es seguro para las otras tablas existentes. `database/gameverse_db.sql`, en cambio, elimina y vuelve a crear la base de datos.
+- Para preparar MySQL, ejecutar `database/fase3_usuarios.sql` sobre `gameverse_db`; crea la columna `rol` si falta y conserva los roles existentes. No elimina otras tablas. `database/gameverse_db.sql`, en cambio, elimina y vuelve a crear la base de datos.
+- Para instalar todo con un solo archivo, ejecutar completo `database/gameverse_completo.sql`. Incluye la estructura, usuarios y roles, catálogos, promociones, próximos lanzamientos y ventas. Es no destructivo; no ejecutar además los scripts por fases.
+- Para cargar 50 juegos de muestra en el catálogo, ejecutar `database/fase4_catalogo_ampliado.sql` después de `database/fase4_instalacion.sql`. El seed es repetible y omite títulos existentes; precios y existencias son demostrativos.
+- Para habilitar el registro de ventas y el dashboard administrativo, ejecutar `database/fase5_ventas.sql` después de `database/fase4_instalacion.sql`. Las ventas se registran desde el panel ADMIN, descuentan stock y alimentan las métricas; las ventas anteriores a la migración no se inventan ni aparecen en los reportes.
+- El registro público siempre crea cuentas `CLIENTE`. Para habilitar una cuenta de administración, cambiar manualmente su rol desde un acceso autorizado a MySQL: `UPDATE usuarios SET rol = 'ADMIN' WHERE correo = 'correo-admin@dominio.com';`. El módulo `/admin` solo permite el rol `ADMIN`; no existe una opción pública para autoasignarse ese rol.
+- El panel ADMIN `/admin/usuarios` permite buscar cuentas y cambiar roles o estado de acceso. No elimina usuarios, protege la cuenta del administrador actual y exige que permanezca al menos un administrador activo.
 - No agregar endpoints ni controladores como parte de esta capa. El futuro controlador debe traducir errores de validación y persistencia a respuestas HTTP apropiadas y evitar devolver detalles SQL internos.
 - Ejecutar `mvn clean test` con MySQL iniciado y las credenciales locales válidas para correr también la prueba de integración de usuarios.
 - `src/main/resources/db.properties` ya está versionado en la rama base; no agregar ni modificar allí credenciales locales. Conviene migrar esa configuración fuera del repositorio en una tarea separada.
@@ -186,7 +191,7 @@ videojuegos
 
 La tabla videojuegos mantiene una relación con la tabla categorias mediante el campo id_categoria.
 
-El módulo de usuarios agrega la tabla `usuarios`, cuyo correo tiene una restricción `UNIQUE` y cuyo campo `password_hash` almacena el hash de la contraseña. Para crear las tablas de videojuegos, `database/gameverse_db.sql` recrea la base de datos; **su ejecución elimina primero la base existente**. Para agregar usuarios sin recrear otras tablas, ejecuta `database/fase3_usuarios.sql`.
+El módulo de usuarios agrega la tabla `usuarios`, cuyo correo tiene una restricción `UNIQUE`, el campo `rol` distingue `CLIENTE` y `ADMIN`, y `password_hash` almacena el hash de la contraseña. Para crear las tablas de videojuegos, `database/gameverse_db.sql` recrea la base de datos; **su ejecución elimina primero la base existente**. Para agregar usuarios o migrar la columna `rol` sin recrear otras tablas, ejecuta `database/fase3_usuarios.sql`.
 
 Configuración de la conexión a la base de datos
 

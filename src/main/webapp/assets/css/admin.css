@@ -40,6 +40,109 @@
     padding: 24px;
 }
 
+.admin-dashboard-resumen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.admin-dashboard-resumen article,
+.admin-dashboard-panel {
+    background: rgba(20,24,32,.96);
+    border: 1px solid #34404e;
+    border-top: 2px solid var(--cian);
+    border-radius: 6px;
+}
+
+.admin-dashboard-resumen article {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+}
+
+.admin-dashboard-resumen span {
+    color: #b7c4d2;
+    font-size: 13px;
+}
+
+.admin-dashboard-resumen strong {
+    color: var(--amarillo);
+    font-size: clamp(22px, 3vw, 30px);
+    overflow-wrap: anywhere;
+}
+
+.admin-dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, .8fr);
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.admin-dashboard-panel {
+    min-width: 0;
+    padding: 20px;
+}
+
+.admin-dashboard-panel h2 {
+    margin: 0 0 16px;
+    color: var(--cian);
+    font-size: 18px;
+}
+
+.admin-dashboard-tabla {
+    overflow-x: auto;
+}
+
+.admin-dashboard-tabla table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-dashboard-tabla th,
+.admin-dashboard-tabla td {
+    padding: 11px 9px;
+    border-bottom: 1px solid #34404e;
+    text-align: left;
+}
+
+.admin-dashboard-tabla th {
+    color: var(--cian);
+    font-size: 12px;
+}
+
+.admin-dashboard-vacio {
+    margin: 0;
+    padding: 20px 0;
+    color: #b7c4d2;
+}
+
+.admin-venta-form {
+    display: grid;
+    gap: 10px;
+}
+
+.admin-venta-form label {
+    color: #b7c4d2;
+    font-size: 13px;
+}
+
+.admin-venta-form input,
+.admin-venta-form select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 10px;
+    border: 1px solid #34404e;
+    background: #080a0f;
+    color: white;
+}
+
+.admin-ventas-recientes {
+    margin-bottom: 28px;
+}
+
 .admin-resumen strong {
     color: var(--amarillo);
     font-size: 34px;
@@ -115,6 +218,120 @@
     color: #fecaca;
 }
 
+.admin-usuarios-descripcion {
+    color: #b7c4d2;
+    margin: -12px 0 24px;
+}
+
+.admin-usuarios-panel {
+    padding: 20px;
+}
+
+.admin-usuarios-busqueda {
+    display: grid;
+    gap: 9px;
+    margin-bottom: 20px;
+}
+
+.admin-usuarios-busqueda label {
+    color: #b7c4d2;
+    font-size: 13px;
+}
+
+.admin-usuarios-busqueda > div {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.admin-usuarios-busqueda input,
+.admin-usuario-editar select {
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #34404e;
+    background: #080a0f;
+    color: white;
+}
+
+.admin-usuarios-busqueda input {
+    flex: 1 1 260px;
+}
+
+.admin-usuarios-tabla td small {
+    display: block;
+    margin-top: 4px;
+    color: #8290a0;
+}
+
+.admin-usuario-editar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-usuario-editar select {
+    max-width: 150px;
+}
+
+.admin-usuario-insignia,
+.admin-usuario-estado {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admin-usuario-insignia.administrador {
+    background: #26334b;
+    color: #a5b4fc;
+}
+
+.admin-usuario-insignia.cliente {
+    background: #123524;
+    color: #bbf7d0;
+}
+
+.admin-usuario-estado.habilitado {
+    background: #123524;
+    color: #bbf7d0;
+}
+
+.admin-usuario-estado.deshabilitado {
+    background: #451a1a;
+    color: #fecaca;
+}
+
+.admin-usuario-propio {
+    color: #b7c4d2;
+    font-size: 13px;
+}
+
+.admin-usuarios-vacio {
+    padding: 28px !important;
+    color: #b7c4d2;
+    text-align: center !important;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 720px) {
+    .admin-usuarios-tabla table {
+        min-width: 780px;
+    }
+}
+
 .admin-tabla {
     overflow-x: auto;
 }
@@ -176,6 +393,10 @@
 @media (max-width: 700px) {
     .admin-resumen,
     .admin-modulos {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-dashboard-grid {
         grid-template-columns: 1fr;
     }
 

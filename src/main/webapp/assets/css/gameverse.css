@@ -65,6 +65,15 @@ nav a:hover {
     color: var(--cian);
 }
 
+.nav-sesion {
+    color: var(--secundario);
+    white-space: nowrap;
+}
+
+.nav-sesion strong {
+    color: var(--texto);
+}
+
 /* Imagen principal */
 .hero {
     min-height: 540px;

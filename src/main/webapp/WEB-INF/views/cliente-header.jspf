@@ -1,0 +1,44 @@
+<header class="cliente-header">
+    <a class="logo" href="${pageContext.request.contextPath}/">
+        GAME<span>VERSE</span>
+    </a>
+
+    <nav class="cliente-nav" aria-label="Navegación principal">
+     <c:choose>
+            <c:when test="${not empty sessionScope.usuario}">
+                <span class="nav-sesion">
+                    Hola, <strong><c:out value="${sessionScope.usuario.nombre}" /></strong>
+                </span>
+                <a href="${pageContext.request.contextPath}/logout"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  <path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" />
+  <path d="M9 12h12l-3 -3" />
+  <path d="M18 15l3 -3" />
+</svg></i></a>
+            </c:when>
+            <c:otherwise>
+                <a href="${pageContext.request.contextPath}/login">Iniciar sesion</a>
+                <a href="${pageContext.request.contextPath}/registro">Crear cuenta</a>
+            </c:otherwise>
+        </c:choose>
+        <a href="${pageContext.request.contextPath}/">Inicio</a>
+        <a href="${pageContext.request.contextPath}/catalogo">Catalogo</a>
+        <a href="${pageContext.request.contextPath}/proximamente.jsp">Proximamente</a>
+        <a href="${pageContext.request.contextPath}/ofertas.jsp">Ofertas</a>
+        <c:if test="${sessionScope.usuario.rol eq 'ADMIN'}">
+            <a href="${pageContext.request.contextPath}/admin">Administracion</a>
+            <a href="${pageContext.request.contextPath}/admin/inventario">Inventario</a>
+        </c:if>
+       
+    </nav>
+</header>

@@ -70,9 +70,10 @@ public class UsuarioDAO {
             ps.setInt(1, id);
 
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next()
-                        ? Optional.of(mapear(rs))
-                        : Optional.empty();
+                if (!rs.next()) {
+                    return Optional.empty();
+                }
+                return Optional.of(mapear(rs));
             }
         }
     }
@@ -215,11 +216,7 @@ public class UsuarioDAO {
                 rs.getString("correo"),
                 rs.getBoolean("activo")
         );
-        try {
-            usuario.setRol(rs.getString("rol"));
-        } catch (SQLException ignored) {
-            usuario.setRol("CLIENTE");
-        }
+        usuario.setRol(rs.getString("rol"));
         return usuario;
     }
 }

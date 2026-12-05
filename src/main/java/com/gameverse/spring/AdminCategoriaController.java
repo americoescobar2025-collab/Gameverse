@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-@RequestMapping("/categorias")
+@RequestMapping("/admin/categorias")
 public class AdminCategoriaController {
 
     private final CategoriaSpringService service;

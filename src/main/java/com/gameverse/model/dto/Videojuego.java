@@ -8,6 +8,7 @@ public class Videojuego implements Serializable {
     private String descripcion;
     private double precio;
     private int stock;
+    private String plataforma;
     private String imagenUrl;
     private String categoria;
     private Categoria categoriaObjeto;
@@ -44,6 +45,8 @@ public class Videojuego implements Serializable {
     public void setPrecio(double precio) { this.precio = precio; }
     public int getStock() { return stock; }
     public void setStock(int stock) { this.stock = stock; }
+    public String getPlataforma() { return plataforma; }
+    public void setPlataforma(String plataforma) { this.plataforma = plataforma; }
     public String getImagenUrl() { return imagenUrl; }
     public void setImagenUrl(String imagenUrl) { this.imagenUrl = imagenUrl; }
     public String getCategoria() { return categoria; }

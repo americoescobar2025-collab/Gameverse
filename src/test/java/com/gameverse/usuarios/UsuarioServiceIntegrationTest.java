@@ -43,6 +43,7 @@ public class UsuarioServiceIntegrationTest {
             assertTrue(resultado.isPresent());
             assertEquals(correo, resultado.get().getCorreo());
             assertEquals("Usuario de Prueba", resultado.get().getNombre());
+            assertEquals("CLIENTE", resultado.get().getRol());
 
             // Verifica que MySQL no almacene la contrasena original.
             try (Connection conn = DatabaseConfig.getConnection();

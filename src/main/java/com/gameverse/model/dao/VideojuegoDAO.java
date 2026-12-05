@@ -33,7 +33,7 @@ public class VideojuegoDAO implements InventoryRepository {
 
     private static final String CONSULTA_INVENTARIO =
             "SELECT v.id_videojuego, v.titulo, v.descripcion, " +
-                    "v.precio, v.stock, v.imagen_url, " +
+                    "v.precio, v.stock, v.plataforma, v.imagen_url, " +
                     "c.nombre AS categoria " +
                     "FROM videojuegos v " +
                     "LEFT JOIN categorias c " +
@@ -470,6 +470,7 @@ public class VideojuegoDAO implements InventoryRepository {
         videojuego.setDescripcion(rs.getString("descripcion"));
         videojuego.setPrecio(rs.getDouble("precio"));
         videojuego.setStock(rs.getInt("stock"));
+        videojuego.setPlataforma(rs.getString("plataforma"));
         videojuego.setImagenUrl(rs.getString("imagen_url"));
         videojuego.setCategoria(rs.getString("categoria"));
 
