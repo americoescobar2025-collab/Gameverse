@@ -83,6 +83,12 @@ public class AdminVideojuegoService {
         if (juego.getStock() < 0) {
             throw new IllegalArgumentException("El stock no puede ser negativo.");
         }
+        if (juego.getPlataforma() != null
+                && juego.getPlataforma().length() > 50) {
+            throw new IllegalArgumentException(
+                    "La seleccion de plataformas no puede superar 50 caracteres."
+            );
+        }
         if (juego.getIdCategoria() <= 0) {
             throw new IllegalArgumentException("Debes seleccionar una categoría.");
         }

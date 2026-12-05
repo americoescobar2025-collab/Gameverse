@@ -10,19 +10,10 @@
     <link rel="stylesheet" href="<c:url value='/assets/css/gameverse.css'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/modulos.css'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/admin.css'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/cliente.css'/>">
 </head>
 <body class="admin-page">
-<header class="barra-navegacion">
-    <a class="marca" href="<c:url value='/admin'/>">GAME<span>VERSE</span> ADMIN</a>
-    <nav>
-        <a class="activo" href="<c:url value='/admin'/>">Panel</a>
-        <a href="<c:url value='/admin/inventario'/>">Inventario</a>
-        <a href="<c:url value='/admin/categorias'/>">Categorías</a>
-        <a href="<c:url value='/admin'/>#ventas">Ventas</a>
-        <a href="<c:url value='/admin/usuarios'/>">Usuarios</a>
-        <a href="<c:url value='/logout'/>">Cerrar sesión</a>
-    </nav>
-</header>
+<%@ include file="/WEB-INF/views/cliente-header.jspf" %>
 <main class="admin-contenido">
     <h1>Panel administrativo</h1>
     <c:if test="${not empty mensaje}">
@@ -49,10 +40,12 @@
             <span>Categorías</span>
             <strong><c:out value="${totalCategorias}"/></strong>
         </article>
-        <article>
+        <a class="admin-dashboard-stock-bajo"
+           href="<c:url value='/admin/inventario?stockBajo=true'/>">
             <span>Stock bajo (5 o menos)</span>
             <strong><c:out value="${stockBajo}"/></strong>
-        </article>
+            <small>Ver juegos por reponer <span aria-hidden="true">→</span></small>
+        </a>
     </section>
 
     <section class="admin-dashboard-grid">
@@ -81,27 +74,80 @@
             </c:choose>
         </article>
 
-        <article class="admin-dashboard-panel">
-            <h2>Registrar venta</h2>
-            <p class="admin-dashboard-vacio">Se usa el precio vigente del catálogo y se descuenta el stock.</p>
+        <article class="admin-dashboard-panel admin-venta-panel">
+            <div class="admin-venta-heading">
+                <div>
+                    <span class="admin-venta-etiqueta">VENTA DIRECTA</span>
+                    <h2>Registrar venta</h2>
+                </div>
+                <span class="admin-venta-icono" aria-hidden="true">$</span>
+            </div>
+            <p class="admin-venta-descripcion">
+                Busca varios juegos, ajusta las unidades y confirma una sola venta.
+            </p>
             <c:choose>
                 <c:when test="${empty videojuegosDisponibles}">
-                    <p class="admin-dashboard-vacio">No hay juegos activos con stock para vender.</p>
+                    <div class="admin-venta-vacio">
+                        <strong>No hay juegos disponibles</strong>
+                        <span>Agrega stock para registrar una venta directa.</span>
+                    </div>
                 </c:when>
                 <c:otherwise>
-                    <form action="<c:url value='/admin/ventas'/>" method="post" class="admin-venta-form">
+                    <form id="adminVentaForm" action="<c:url value='/admin/ventas'/>"
+                          method="post" class="admin-venta-form">
                         <input type="hidden" name="_csrf" value="${csrfToken}">
-                        <label for="idVideojuego">Videojuego</label>
-                        <select id="idVideojuego" name="idVideojuego" required>
+                        <label for="buscarJuegoVenta">Busca un juego</label>
+                        <div class="admin-venta-busqueda">
+                            <span aria-hidden="true">⌕</span>
+                            <input id="buscarJuegoVenta" type="search"
+                                   placeholder="Buscar por nombre..."
+                                   autocomplete="off">
+                        </div>
+                        <div id="resultadosVenta" class="admin-venta-resultados"
+                             role="region" aria-label="Resultados de busqueda" hidden>
                             <c:forEach var="juego" items="${videojuegosDisponibles}">
-                                <option value="${juego.id}" data-stock="${juego.stock}">
-                                    <c:out value="${juego.titulo}"/> — <fmt:formatNumber value="${juego.precio}" type="currency" currencySymbol="$" minFractionDigits="2" maxFractionDigits="2"/> — stock: <c:out value="${juego.stock}"/>
-                                </option>
+                                <button class="admin-venta-producto" type="button"
+                                        data-id="${juego.id}"
+                                        data-nombre="<c:out value='${juego.titulo}'/>"
+                                        data-precio="${juego.precio}"
+                                        data-stock="${juego.stock}">
+                                    <span class="admin-venta-producto-nombre">
+                                        <c:out value="${juego.titulo}"/>
+                                    </span>
+                                    <span class="admin-venta-producto-detalle">
+                                        <fmt:formatNumber value="${juego.precio}" type="currency"
+                                                          currencySymbol="$" minFractionDigits="2"
+                                                          maxFractionDigits="2"/>
+                                        <span> | Stock: <c:out value="${juego.stock}"/></span>
+                                    </span>
+                                    <span class="admin-venta-producto-accion">Agregar</span>
+                                </button>
                             </c:forEach>
-                        </select>
-                        <label for="cantidadVenta">Cantidad</label>
-                        <input id="cantidadVenta" name="cantidad" type="number" min="1" value="1" required>
-                        <button class="admin-boton" type="submit">Guardar venta</button>
+                        </div>
+                        <div id="sinResultadosVenta" class="admin-venta-sin-resultados"
+                             role="status" hidden>
+                            No se encontraron juegos.
+                        </div>
+                        <p id="feedbackVenta" class="admin-venta-feedback"
+                           role="status" aria-live="polite" hidden></p>
+                        <div class="admin-venta-lista-header">
+                            <strong>Productos de la venta</strong>
+                            <span id="contadorVenta">0 productos</span>
+                        </div>
+                        <div id="ventaVacia" class="admin-venta-vacia">
+                            Busca un juego para agregarlo a la venta.
+                        </div>
+                        <div id="lineasVenta" class="admin-venta-lineas" hidden></div>
+                        <div class="admin-venta-total">
+                            <span>Total estimado</span>
+                            <strong id="totalVenta">$0.00</strong>
+                        </div>
+                        <div id="camposVenta" hidden></div>
+                        <button id="confirmarVenta" class="admin-venta-submit"
+                                type="submit" disabled>
+                            <span>Confirmar venta</span>
+                            <span aria-hidden="true">→</span>
+                        </button>
                     </form>
                 </c:otherwise>
             </c:choose>
@@ -138,8 +184,244 @@
         <a href="<c:url value='/admin/inventario'/>"><b>Inventario y videojuegos</b><span>Administrar existencias, precios y portadas.</span></a>
         <a href="<c:url value='/admin/categorias'/>"><b>Categorías</b><span>Crear, modificar y proteger categorías.</span></a>
         <a href="<c:url value='/admin/usuarios'/>"><b>Usuarios</b><span>Consultar cuentas, gestionar roles y estado de acceso.</span></a>
-        <a href="<c:url value='/admin'/>#ventas"><b>Ventas y reportes</b><span>Registrar ventas y consultar el rendimiento mensual.</span></a>
+        <a href="<c:url value='/admin/pedidos'/>"><b>Pedidos</b><span>Consultar compras de clientes y sus detalles.</span></a>
     </section>
 </main>
+<script>
+(() => {
+    const formulario = document.getElementById('adminVentaForm');
+    if (!formulario) return;
+
+    const busqueda = document.getElementById('buscarJuegoVenta');
+    const resultados = document.getElementById('resultadosVenta');
+    const sinResultados = document.getElementById('sinResultadosVenta');
+    const feedback = document.getElementById('feedbackVenta');
+    const ventaVacia = document.getElementById('ventaVacia');
+    const lineasVenta = document.getElementById('lineasVenta');
+    const camposVenta = document.getElementById('camposVenta');
+    const contadorVenta = document.getElementById('contadorVenta');
+    const totalVenta = document.getElementById('totalVenta');
+    const confirmarVenta = document.getElementById('confirmarVenta');
+    const productos = Array.from(
+        resultados.querySelectorAll('.admin-venta-producto')
+    );
+    const carritoVenta = new Map();
+    const moneda = new Intl.NumberFormat('es-MX', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    function normalizar(texto) {
+        return texto.normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+    }
+
+    function mostrarFeedback(mensaje) {
+        feedback.textContent = mensaje;
+        feedback.hidden = false;
+    }
+
+    function filtrarProductos() {
+        const termino = normalizar(busqueda.value.trim());
+        let mostrados = 0;
+        let coincidencias = 0;
+
+        productos.forEach(producto => {
+            const coincide = normalizar(producto.dataset.nombre)
+                .includes(termino);
+            if (termino && coincide) coincidencias++;
+            producto.hidden = !termino || !coincide || mostrados >= 8;
+            if (!producto.hidden) mostrados++;
+        });
+
+        resultados.hidden = !termino;
+        sinResultados.hidden = !termino || coincidencias > 0;
+    }
+
+    function crearBoton(texto, accion, id, etiqueta) {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'admin-venta-control';
+        boton.dataset.ventaAccion = accion;
+        boton.dataset.id = id;
+        boton.textContent = texto;
+        boton.setAttribute('aria-label', etiqueta);
+        return boton;
+    }
+
+    function renderizarVenta(foco) {
+        lineasVenta.replaceChildren();
+        camposVenta.replaceChildren();
+
+        let unidadesTotales = 0;
+        let total = 0;
+        carritoVenta.forEach(producto => {
+            unidadesTotales += producto.cantidad;
+            total += producto.precio * producto.cantidad;
+
+            const linea = document.createElement('article');
+            linea.className = 'admin-venta-linea';
+            linea.dataset.id = producto.id;
+
+            const informacion = document.createElement('div');
+            informacion.className = 'admin-venta-linea-info';
+            const nombre = document.createElement('strong');
+            nombre.textContent = producto.nombre;
+            const detalle = document.createElement('span');
+            detalle.textContent = '$' + moneda.format(producto.precio)
+                + ' c/u | Stock: ' + producto.stock;
+            informacion.append(nombre, detalle);
+
+            const controles = document.createElement('div');
+            controles.className = 'admin-venta-linea-controles';
+            const menos = crearBoton(
+                '−',
+                'menos',
+                producto.id,
+                'Restar una unidad de ' + producto.nombre
+            );
+            menos.disabled = producto.cantidad <= 1;
+
+            const cantidad = document.createElement('input');
+            cantidad.type = 'number';
+            cantidad.min = '1';
+            cantidad.max = String(producto.stock);
+            cantidad.value = String(producto.cantidad);
+            cantidad.dataset.id = producto.id;
+            cantidad.setAttribute(
+                'aria-label',
+                'Unidades de ' + producto.nombre
+            );
+
+            const mas = crearBoton(
+                '+',
+                'mas',
+                producto.id,
+                'Agregar una unidad de ' + producto.nombre
+            );
+            mas.disabled = producto.cantidad >= producto.stock;
+            const quitar = crearBoton(
+                'Quitar',
+                'quitar',
+                producto.id,
+                'Quitar ' + producto.nombre + ' de la venta'
+            );
+            quitar.classList.add('admin-venta-quitar');
+
+            controles.append(menos, cantidad, mas, quitar);
+            linea.append(informacion, controles);
+            lineasVenta.appendChild(linea);
+
+            const idCampo = document.createElement('input');
+            idCampo.type = 'hidden';
+            idCampo.name = 'idVideojuego';
+            idCampo.value = String(producto.id);
+            const cantidadCampo = document.createElement('input');
+            cantidadCampo.type = 'hidden';
+            cantidadCampo.name = 'cantidad';
+            cantidadCampo.value = String(producto.cantidad);
+            camposVenta.append(idCampo, cantidadCampo);
+        });
+
+        const cantidadProductos = carritoVenta.size;
+        contadorVenta.textContent = cantidadProductos
+            + (cantidadProductos === 1 ? ' producto' : ' productos')
+            + ' / ' + unidadesTotales + ' unidades';
+        totalVenta.textContent = '$' + moneda.format(total);
+        ventaVacia.hidden = cantidadProductos > 0;
+        lineasVenta.hidden = cantidadProductos === 0;
+        confirmarVenta.disabled = cantidadProductos === 0;
+
+        if (foco) {
+            const linea = Array.from(lineasVenta.children)
+                .find(elemento => elemento.dataset.id === foco.id);
+            const control = linea && Array.from(
+                linea.querySelectorAll('[data-venta-accion]')
+            ).find(elemento => elemento.dataset.ventaAccion === foco.accion);
+            const campo = linea && linea.querySelector('input[data-id]');
+            (control && !control.disabled ? control : campo || busqueda).focus();
+        }
+    }
+
+    function agregarProducto(boton) {
+        const id = boton.dataset.id;
+        const existente = carritoVenta.get(id);
+        if (existente) {
+            if (existente.cantidad >= existente.stock) {
+                mostrarFeedback('Ya agregaste todo el stock disponible.');
+                return;
+            }
+            existente.cantidad++;
+        } else {
+            carritoVenta.set(id, {
+                id: id,
+                nombre: boton.dataset.nombre,
+                precio: Number(boton.dataset.precio),
+                stock: Number(boton.dataset.stock),
+                cantidad: 1
+            });
+        }
+
+        renderizarVenta();
+        mostrarFeedback('Juego agregado a la venta.');
+        busqueda.value = '';
+        filtrarProductos();
+        busqueda.focus();
+    }
+
+    resultados.addEventListener('click', event => {
+        const boton = event.target.closest('.admin-venta-producto');
+        if (boton) agregarProducto(boton);
+    });
+
+    busqueda.addEventListener('input', filtrarProductos);
+
+    lineasVenta.addEventListener('click', event => {
+        const boton = event.target.closest('[data-venta-accion]');
+        if (!boton) return;
+
+        const producto = carritoVenta.get(boton.dataset.id);
+        if (!producto) return;
+
+        const accion = boton.dataset.ventaAccion;
+        if (accion === 'quitar') {
+            carritoVenta.delete(boton.dataset.id);
+            renderizarVenta();
+            mostrarFeedback('Producto quitado de la venta.');
+            busqueda.focus();
+            return;
+        }
+
+        producto.cantidad += accion === 'mas' ? 1 : -1;
+        producto.cantidad = Math.max(
+            1,
+            Math.min(producto.stock, producto.cantidad)
+        );
+        renderizarVenta({ id: producto.id, accion: accion });
+    });
+
+    lineasVenta.addEventListener('change', event => {
+        const campo = event.target;
+        if (!campo.matches('input[data-id]')) return;
+
+        const producto = carritoVenta.get(campo.dataset.id);
+        if (!producto) return;
+        producto.cantidad = Math.max(
+            1,
+            Math.min(producto.stock, Number(campo.value) || 1)
+        );
+        renderizarVenta({ id: producto.id, accion: 'mas' });
+    });
+
+    formulario.addEventListener('submit', event => {
+        if (carritoVenta.size === 0) {
+            event.preventDefault();
+            mostrarFeedback('Agrega al menos un juego a la venta.');
+            busqueda.focus();
+        }
+    });
+})();
+</script>
 </body>
 </html>

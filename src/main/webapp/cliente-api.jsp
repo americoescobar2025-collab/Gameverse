@@ -1,15 +1,16 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gameverse - Cliente consumidor REST</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/gameverse.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/cliente.css">
     <style>
         :root{color-scheme:dark;--bg:#0b1220;--panel:#172235;--panel2:#1e2d44;--blue:#3b82f6;--cyan:#38bdf8;--muted:#9caec5;--line:#304158;--red:#ef4444;--green:#22c55e}
         *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f8fafc;font-family:Arial,sans-serif;min-height:100vh}
-        header{background:#111c2e;border-bottom:1px solid var(--line);padding:18px clamp(18px,5vw,64px);display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
-        .logo{font-size:25px;font-weight:800;color:#60a5fa}.logo span{color:white}nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#93c5fd;text-decoration:none}a:hover{text-decoration:underline}
         main{max-width:1180px;margin:34px auto;padding:0 20px}.intro{margin-bottom:24px}.intro h1{margin:0 0 8px;font-size:clamp(26px,4vw,36px)}.intro p{color:var(--muted);margin:0;line-height:1.5}
         .status{display:flex;align-items:center;gap:9px;margin:18px 0;padding:12px 15px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--muted)}.dot{width:9px;height:9px;border-radius:50%;background:#f59e0b}.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}
         .layout{display:grid;grid-template-columns:minmax(280px,350px) 1fr;gap:20px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}.panel h2{font-size:19px;margin:0 0 16px}
@@ -21,10 +22,7 @@
     </style>
 </head>
 <body>
-<header>
-    <div class="logo">🎮 Game<span>verse</span></div>
-    <nav><a href="${pageContext.request.contextPath}/">Inicio</a><a href="${pageContext.request.contextPath}/catalogo">Catálogo</a><a href="${pageContext.request.contextPath}/inventario.xhtml">Inventario</a></nav>
-</header>
+<%@ include file="/WEB-INF/views/cliente-header.jspf" %>
 <main>
     <section class="intro">
         <h1>Cliente consumidor de API REST</h1>

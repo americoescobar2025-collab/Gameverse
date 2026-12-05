@@ -2,10 +2,8 @@
 
 .auth-page {
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 35px 20px;
+    display: block;
+    padding: 0;
     background:
         linear-gradient(90deg,
             rgba(8,10,15,.55),
@@ -16,8 +14,9 @@
 }
 
 .auth-panel {
-    width: 100%;
+    width: calc(100% - 40px);
     max-width: 440px;
+    margin: 35px auto;
     padding: 38px;
     background: rgba(14,18,25,.95);
     border: 1px solid #34404e;

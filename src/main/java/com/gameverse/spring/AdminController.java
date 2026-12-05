@@ -73,12 +73,12 @@ public class AdminController {
 
     @PostMapping("/ventas")
     public String registrarVenta(
-            @RequestParam int idVideojuego,
-            @RequestParam int cantidad,
+            @RequestParam("idVideojuego") List<Integer> idsVideojuego,
+            @RequestParam("cantidad") List<Integer> cantidades,
             RedirectAttributes redirect
     ) {
         try {
-            ventaService.registrarVenta(idVideojuego, cantidad);
+            ventaService.registrarVenta(idsVideojuego, cantidades);
             redirect.addFlashAttribute("mensaje", "Venta registrada y stock actualizado.");
         } catch (IllegalArgumentException | IllegalStateException exception) {
             redirect.addFlashAttribute("error", exception.getMessage());

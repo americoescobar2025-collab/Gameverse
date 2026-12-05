@@ -530,6 +530,32 @@ WHERE titulo IN (
 )
 ON DUPLICATE KEY UPDATE activo = TRUE;
 
+-- Completar portadas del catalogo para las promociones iniciales.
+UPDATE videojuegos v
+INNER JOIN promociones p
+    ON p.id_videojuego = v.id_videojuego
+SET v.imagen_url = CASE v.titulo
+    WHEN 'Resident Evil 2 Remake'
+        THEN 'https://cdn.cloudflare.steamstatic.com/steam/apps/883710/header.jpg'
+    WHEN 'Skyrim Special Edition'
+        THEN 'https://cdn.cloudflare.steamstatic.com/steam/apps/489830/header.jpg'
+    WHEN 'Metro Exodus Complete Edition'
+        THEN 'https://cdn.cloudflare.steamstatic.com/steam/apps/412020/header.jpg'
+    WHEN 'Halo Infinite'
+        THEN 'https://cdn.cloudflare.steamstatic.com/steam/apps/1240440/header.jpg'
+    WHEN 'Super Mario Odyssey'
+        THEN 'https://en.wikipedia.org/wiki/Special:FilePath/Super_Mario_Odyssey.jpg'
+END
+WHERE p.activo = 1
+  AND v.titulo IN (
+      'Resident Evil 2 Remake',
+      'Skyrim Special Edition',
+      'Metro Exodus Complete Edition',
+      'Halo Infinite',
+      'Super Mario Odyssey'
+  )
+  AND (v.imagen_url IS NULL OR TRIM(v.imagen_url) = '');
+
 -- Registro independiente de futuros lanzamientos.
 CREATE TABLE IF NOT EXISTS proximos_lanzamientos (
     id_lanzamiento INT AUTO_INCREMENT PRIMARY KEY,
@@ -615,5 +641,48 @@ CREATE TABLE IF NOT EXISTS detalle_ventas (
         ON DELETE RESTRICT,
     CONSTRAINT chk_detalle_ventas_cantidad CHECK (cantidad > 0),
     CONSTRAINT chk_detalle_ventas_precio CHECK (precio_unitario >= 0)
+) ENGINE = InnoDB;
+
+-- =====================================================================
+-- Compras y pedidos de clientes
+-- =====================================================================
+
+CREATE TABLE IF NOT EXISTS pedidos (
+    id_pedido INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    fecha_pedido TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    total DECIMAL(10,2) NOT NULL,
+    estado VARCHAR(30) NOT NULL DEFAULT 'PENDIENTE',
+    metodo_pago VARCHAR(50) NOT NULL DEFAULT 'SIMULADO',
+    INDEX idx_pedidos_usuario_fecha (id_usuario, fecha_pedido),
+    CONSTRAINT fk_pedido_usuario
+        FOREIGN KEY (id_usuario)
+        REFERENCES usuarios (id_usuario)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    CONSTRAINT chk_pedido_total CHECK (total >= 0)
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS detalle_pedido (
+    id_detalle INT AUTO_INCREMENT PRIMARY KEY,
+    id_pedido INT NOT NULL,
+    id_videojuego INT NOT NULL,
+    cantidad INT NOT NULL,
+    precio_unitario DECIMAL(10,2) NOT NULL,
+    subtotal DECIMAL(10,2) NOT NULL,
+    INDEX idx_detalle_pedido_videojuego (id_videojuego),
+    CONSTRAINT fk_detalle_pedido
+        FOREIGN KEY (id_pedido)
+        REFERENCES pedidos (id_pedido)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    CONSTRAINT fk_detalle_videojuego
+        FOREIGN KEY (id_videojuego)
+        REFERENCES videojuegos (id_videojuego)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    CONSTRAINT chk_detalle_cantidad CHECK (cantidad > 0),
+    CONSTRAINT chk_detalle_precio CHECK (precio_unitario >= 0),
+    CONSTRAINT chk_detalle_subtotal CHECK (subtotal >= 0)
 ) ENGINE = InnoDB;
 

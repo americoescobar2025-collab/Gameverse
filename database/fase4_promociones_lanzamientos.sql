@@ -32,6 +32,32 @@ WHERE titulo IN (
 )
 ON DUPLICATE KEY UPDATE activo = TRUE;
 
+-- Completar portadas del catalogo para las promociones iniciales.
+UPDATE videojuegos v
+INNER JOIN promociones p
+    ON p.id_videojuego = v.id_videojuego
+SET v.imagen_url = CASE v.titulo
+    WHEN 'Resident Evil 2 Remake'
+        THEN 'https://cdn.cloudflare.steamstatic.com/steam/apps/883710/header.jpg'
+    WHEN 'Skyrim Special Edition'
+        THEN 'https://cdn.cloudflare.steamstatic.com/steam/apps/489830/header.jpg'
+    WHEN 'Metro Exodus Complete Edition'
+        THEN 'https://cdn.cloudflare.steamstatic.com/steam/apps/412020/header.jpg'
+    WHEN 'Halo Infinite'
+        THEN 'https://cdn.cloudflare.steamstatic.com/steam/apps/1240440/header.jpg'
+    WHEN 'Super Mario Odyssey'
+        THEN 'https://en.wikipedia.org/wiki/Special:FilePath/Super_Mario_Odyssey.jpg'
+END
+WHERE p.activo = 1
+  AND v.titulo IN (
+      'Resident Evil 2 Remake',
+      'Skyrim Special Edition',
+      'Metro Exodus Complete Edition',
+      'Halo Infinite',
+      'Super Mario Odyssey'
+  )
+  AND (v.imagen_url IS NULL OR TRIM(v.imagen_url) = '');
+
 -- Registro independiente de futuros lanzamientos.
 CREATE TABLE IF NOT EXISTS proximos_lanzamientos (
     id_lanzamiento INT AUTO_INCREMENT PRIMARY KEY,

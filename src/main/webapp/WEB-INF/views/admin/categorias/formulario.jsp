@@ -9,8 +9,10 @@
     <link rel="stylesheet" href="<c:url value='/assets/css/gameverse.css'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/modulos.css'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/admin.css'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/cliente.css'/>">
 </head>
 <body class="admin-page">
+<%@ include file="/WEB-INF/views/cliente-header.jspf" %>
 <main class="admin-contenido admin-formulario">
     <h1><c:choose><c:when test="${modo == 'editar'}">Editar categoría</c:when><c:otherwise>Nueva categoría</c:otherwise></c:choose></h1>
     <c:if test="${not empty error}"><div class="admin-mensaje error"><c:out value="${error}"/></div></c:if>

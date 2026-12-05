@@ -3,28 +3,31 @@
         GAME<span>VERSE</span>
     </a>
 
-    <nav class="cliente-nav" aria-label="Navegación principal">
-     <c:choose>
+    <nav class="cliente-nav cliente-nav-primary" aria-label="Navegacion principal">
+        <c:choose>
             <c:when test="${not empty sessionScope.usuario}">
                 <span class="nav-sesion">
                     Hola, <strong><c:out value="${sessionScope.usuario.nombre}" /></strong>
                 </span>
-                <a href="${pageContext.request.contextPath}/logout"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
- 
->
-  <path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" />
-  <path d="M9 12h12l-3 -3" />
-  <path d="M18 15l3 -3" />
-</svg></i></a>
+                <a class="cliente-logout"
+                   href="${pageContext.request.contextPath}/logout"
+                   aria-label="Cerrar sesion"
+                   title="Cerrar sesion">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="21"
+                         height="21"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M10 17l5-5-5-5" />
+                        <path d="M15 12H3" />
+                        <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                    </svg>
+                </a>
             </c:when>
             <c:otherwise>
                 <a href="${pageContext.request.contextPath}/login">Iniciar sesion</a>
@@ -36,9 +39,42 @@
         <a href="${pageContext.request.contextPath}/proximamente.jsp">Proximamente</a>
         <a href="${pageContext.request.contextPath}/ofertas.jsp">Ofertas</a>
         <c:if test="${sessionScope.usuario.rol eq 'ADMIN'}">
-            <a href="${pageContext.request.contextPath}/admin">Administracion</a>
+            <a href="${pageContext.request.contextPath}/admin">Panel admin</a>
             <a href="${pageContext.request.contextPath}/admin/inventario">Inventario</a>
+            <a href="${pageContext.request.contextPath}/admin/categorias">Categorias</a>
+            <a href="${pageContext.request.contextPath}/admin#ventas">Ventas</a>
+            <a href="${pageContext.request.contextPath}/admin/usuarios">Usuarios</a>
+            <a href="${pageContext.request.contextPath}/admin/pedidos">Pedidos</a>
         </c:if>
-       
     </nav>
+    <c:if test="${not empty sessionScope.usuario}">
+        <nav class="cliente-nav cliente-nav-actions" aria-label="Acciones de usuario">
+            <a href="${pageContext.request.contextPath}/mis-pedidos">Mis pedidos</a>
+            <a class="cliente-cart-link"
+               href="${pageContext.request.contextPath}/carrito"
+               aria-label="Carrito, ${sessionScope.carritoCantidad} objetos"
+               title="Carrito">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="23"
+                     height="23"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <circle cx="9" cy="21" r="1" />
+                    <circle cx="19" cy="21" r="1" />
+                    <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
+                </svg>
+                <c:if test="${sessionScope.carritoCantidad gt 0}">
+                    <span class="cliente-cart-count">
+                        <c:out value="${sessionScope.carritoCantidad}" />
+                    </span>
+                </c:if>
+                <span class="sr-only">Carrito</span>
+            </a>
+        </nav>
+    </c:if>
 </header>

@@ -56,9 +56,12 @@
         <span id="resultadoTexto">Cargando catálogo...</span>
     </div>
 
-    <c:if test="${not empty mensaje}">
-        <div class="cliente-toast visible"><c:out value="${mensaje}" /></div>
-    </c:if>
+    <div id="clienteCartFeedback"
+         class="cliente-toast ${not empty mensaje ? 'visible' : ''}"
+         role="status"
+         aria-live="polite">
+        <c:if test="${not empty mensaje}"><c:out value="${mensaje}" /></c:if>
+    </div>
 
     <section class="cliente-grid" id="catalogoGrid" aria-live="polite">
         <c:choose>
@@ -70,11 +73,12 @@
             </c:when>
             <c:otherwise>
                 <c:forEach var="juego" items="${listaJuegos}">
+                    <c:set var="promocion" value="${promociones[juego.id]}" />
                     <article class="cliente-card"
                              data-titulo="<c:out value='${juego.titulo}' />"
                              data-categoria="<c:out value='${juego.categoria}' />"
                              data-plataforma="<c:out value='${juego.plataforma}' />"
-                             data-precio="${juego.precio}">
+                             data-precio="${not empty promocion ? promocion.precioPromocional : juego.precio}">
                         <div class="cliente-portada">
                             <c:choose>
                                 <c:when test="${not empty juego.imagenUrl}">
@@ -106,16 +110,31 @@
                             <h2><c:out value="${juego.titulo}" /></h2>
                             <p class="cliente-descripcion"><c:out value="${juego.descripcion}" /></p>
                             <div class="cliente-card-footer">
-                                <span class="cliente-precio">
-                                    <fmt:formatNumber value="${juego.precio}" type="currency" currencySymbol="$"
-                                                      minFractionDigits="2" maxFractionDigits="2" />
-                                </span>
-                                <button class="cliente-agregar"
-                                        type="button"
-                                        data-id="${juego.id}"
-                                        data-titulo="<c:out value='${juego.titulo}' />"
-                                        ${juego.stock == 0 ? 'disabled' : ''}
-                                        aria-label="Añadir <c:out value='${juego.titulo}' /> al carrito">+</button>
+                                <div class="cliente-precios">
+                                    <c:if test="${not empty promocion}">
+                                        <span class="cliente-precio-anterior">
+                                            <fmt:formatNumber value="${juego.precio}" type="currency" currencySymbol="$"
+                                                              minFractionDigits="2" maxFractionDigits="2" />
+                                        </span>
+                                    </c:if>
+                                    <span class="cliente-precio">
+                                        <fmt:formatNumber value="${not empty promocion ? promocion.precioPromocional : juego.precio}"
+                                                          type="currency" currencySymbol="$"
+                                                          minFractionDigits="2" maxFractionDigits="2" />
+                                    </span>
+                                </div>
+                                <form class="cliente-cart-form"
+                                      action="${pageContext.request.contextPath}/carrito"
+                                      method="post">
+                                    <input type="hidden" name="_csrf" value="<c:out value='${csrfToken}' />">
+                                    <input type="hidden" name="accion" value="agregar">
+                                    <input type="hidden" name="idVideojuego" value="${juego.id}">
+                                    <input type="hidden" name="cantidad" value="1">
+                                    <button class="cliente-agregar"
+                                            type="submit"
+                                            ${juego.stock == 0 ? 'disabled' : ''}
+                                            aria-label="Agregar <c:out value='${juego.titulo}' /> al carrito">+</button>
+                                </form>
                             </div>
                         </div>
                     </article>
@@ -131,8 +150,6 @@
     </nav>
 </main>
 
-<div class="cliente-toast" id="toast" role="status" aria-live="polite"></div>
-
 <script>
 (() => {
     const grid = document.getElementById('catalogoGrid');
@@ -141,14 +158,133 @@
     const categoria = document.getElementById('categoriaFiltro');
     const plataforma = document.getElementById('plataformaFiltro');
     const orden = document.getElementById('orden');
-    const toast = document.getElementById('toast');
     const resultadoTexto = document.getElementById('resultadoTexto');
     const paginaTexto = document.getElementById('paginaTexto');
     const paginaAnterior = document.getElementById('paginaAnterior');
     const paginaSiguiente = document.getElementById('paginaSiguiente');
+    const feedbackCarrito = document.getElementById('clienteCartFeedback');
     const tamanioPagina = 12;
     let paginaActual = 1;
-    let toastTimer;
+    let temporizadorFeedback;
+
+    function mostrarFeedbackCarrito(mensaje) {
+        feedbackCarrito.textContent = mensaje;
+        feedbackCarrito.classList.add('visible');
+        window.clearTimeout(temporizadorFeedback);
+        temporizadorFeedback = window.setTimeout(() => {
+            feedbackCarrito.classList.remove('visible');
+        }, 2800);
+    }
+
+    function actualizarContadorCarrito(cantidad) {
+        const enlaceCarrito = document.querySelector('.cliente-cart-link');
+        if (!enlaceCarrito) return;
+
+        enlaceCarrito.setAttribute(
+            'aria-label',
+            'Carrito, ' + cantidad + ' objetos'
+        );
+
+        let contador = enlaceCarrito.querySelector('.cliente-cart-count');
+        if (cantidad <= 0) {
+            if (contador) contador.remove();
+            return;
+        }
+
+        if (!contador) {
+            contador = document.createElement('span');
+            contador.className = 'cliente-cart-count';
+            const textoAccesible = enlaceCarrito.querySelector('.sr-only');
+            enlaceCarrito.insertBefore(contador, textoAccesible);
+        }
+        contador.textContent = String(cantidad);
+    }
+
+    function animarAlCarrito(boton) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        const enlaceCarrito = document.querySelector('.cliente-cart-link');
+        const destino = enlaceCarrito &&
+            (enlaceCarrito.querySelector('svg') || enlaceCarrito);
+        if (!destino) return;
+
+        const origenRect = boton.getBoundingClientRect();
+        const destinoRect = destino.getBoundingClientRect();
+        const origenX = origenRect.left + origenRect.width / 2;
+        const origenY = origenRect.top + origenRect.height / 2;
+        const destinoX = destinoRect.left + destinoRect.width / 2;
+        const destinoY = destinoRect.top + destinoRect.height / 2;
+        const cuadro = document.createElement('span');
+
+        cuadro.className = 'cliente-cart-flight';
+        cuadro.setAttribute('aria-hidden', 'true');
+        cuadro.style.left = (origenX - 7) + 'px';
+        cuadro.style.top = (origenY - 7) + 'px';
+        document.body.appendChild(cuadro);
+
+        requestAnimationFrame(() => {
+            cuadro.style.transform = 'translate('
+                + (destinoX - origenX) + 'px, '
+                + (destinoY - origenY) + 'px) scale(.35)';
+            cuadro.style.opacity = '0';
+        });
+
+        window.setTimeout(() => cuadro.remove(), 750);
+        enlaceCarrito.classList.remove('cliente-cart-animado');
+        void enlaceCarrito.offsetWidth;
+        enlaceCarrito.classList.add('cliente-cart-animado');
+        window.setTimeout(() => {
+            enlaceCarrito.classList.remove('cliente-cart-animado');
+        }, 450);
+    }
+
+    grid.addEventListener('submit', async event => {
+        const formulario = event.target;
+        if (!(formulario instanceof HTMLFormElement)
+                || !formulario.matches('.cliente-cart-form')) {
+            return;
+        }
+
+        event.preventDefault();
+        const boton = event.submitter
+            || formulario.querySelector('button[type="submit"]');
+        if (!boton || boton.disabled) return;
+
+        boton.disabled = true;
+        try {
+            const respuesta = await fetch(formulario.action, {
+                method: 'POST',
+                body: new URLSearchParams(new FormData(formulario)),
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            if (!respuesta.ok) {
+                throw new Error('Solicitud rechazada: ' + respuesta.status);
+            }
+
+            const resultado = await respuesta.json();
+            if (!Number.isSafeInteger(resultado.cantidad)
+                    || resultado.cantidad < 1) {
+                throw new Error('El servidor devolvio un contador no valido.');
+            }
+
+            actualizarContadorCarrito(resultado.cantidad);
+            animarAlCarrito(boton);
+            mostrarFeedbackCarrito('Agregado al carrito.');
+        } catch (error) {
+            console.error('Error al agregar al carrito.', error);
+            mostrarFeedbackCarrito(
+                'No se pudo agregar el juego. Intenta de nuevo.'
+            );
+        } finally {
+            boton.disabled = false;
+        }
+    });
 
     function agregarOpciones(select, values) {
         [...new Set(values.filter(Boolean))]
@@ -165,13 +301,6 @@
     agregarOpciones(plataforma, cards.flatMap(card =>
         card.dataset.plataforma.split('/').map(value => value.trim())
     ));
-
-    function mostrarToast(mensaje) {
-        toast.textContent = mensaje;
-        toast.classList.add('visible');
-        window.clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 2200);
-    }
 
     function escaparSvg(texto) {
         return String(texto).replace(/[&<>]/g, caracter => ({
@@ -319,12 +448,6 @@
     paginaSiguiente.addEventListener('click', () => {
         paginaActual++;
         filtrar();
-    });
-
-    grid.addEventListener('click', event => {
-        const button = event.target.closest('.cliente-agregar');
-        if (!button) return;
-        mostrarToast(button.dataset.titulo + ' añadido al carrito');
     });
 
     filtrar();

@@ -58,6 +58,22 @@ public class VideojuegoDAO implements InventoryRepository {
         return lista;
     }
 
+    public List<Videojuego> obtenerActivos() throws SQLException {
+        List<Videojuego> lista = new ArrayList<>();
+        String sql = CONSULTA_INVENTARIO + " WHERE v.activo = TRUE";
+
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                lista.add(mapearVideojuego(rs));
+            }
+        }
+
+        return lista;
+    }
+
     /**
      * Alias utilizado por los servicios JDBC de la Actividad 2B.
      */
@@ -242,6 +258,27 @@ public class VideojuegoDAO implements InventoryRepository {
 
         String sql =
                 CONSULTA_INVENTARIO + " WHERE v.id_videojuego = ?";
+
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next()
+                        ? Optional.of(mapearVideojuego(rs))
+                        : Optional.empty();
+            }
+
+        } catch (SQLException e) {
+            throw new InventoryPersistenceException(
+                    "No se pudo consultar el videojuego.", e);
+        }
+    }
+
+    public Optional<Videojuego> buscarActivoPorId(int id) {
+        String sql = CONSULTA_INVENTARIO
+                + " WHERE v.id_videojuego = ? AND v.activo = TRUE";
 
         try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

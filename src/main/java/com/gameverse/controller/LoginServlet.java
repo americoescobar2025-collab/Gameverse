@@ -71,6 +71,7 @@ public class LoginServlet extends HttpServlet {
 
             HttpSession sesion = request.getSession(true);
             sesion.setAttribute("usuario", usuario);
+            sesion.setAttribute("carritoCantidad", 0L);
             sesion.setMaxInactiveInterval(15 * 60);
 
             response.sendRedirect(request.getContextPath() + "/catalogo");

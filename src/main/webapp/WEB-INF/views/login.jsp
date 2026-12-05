@@ -10,11 +10,13 @@
     <title>Iniciar sesión - Gameverse</title>
 
 <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/gameverse.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/cliente.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/auth.css">
 
 </head>
 
 <body class="auth-page login-page">
+<%@ include file="/WEB-INF/views/cliente-header.jspf" %>
 
 <div class="auth-panel">
 

@@ -9,6 +9,8 @@
 
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/assets/css/gameverse.css">
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/assets/css/cliente.css">
 
     <style>
         /* Fondo independiente de promociones */
@@ -50,10 +52,48 @@
             color: var(--secundario);
             margin: 20px 0;
         }
+
+        #lista-ofertas.secciones {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .oferta-card {
+            overflow: hidden;
+            padding: 0;
+        }
+
+        .oferta-portada {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            background: #111722;
+        }
+
+        .oferta-portada img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .oferta-portada-respaldo {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            place-items: center;
+            color: var(--cian);
+            font-size: 36px;
+        }
+
+        .oferta-card-contenido {
+            padding: 20px;
+        }
     </style>
 </head>
 
-<body>
+<body class="cliente-page">
 
 <!-- Navegacion principal -->
 <%@ include file="/WEB-INF/views/cliente-header.jspf" %>
@@ -115,6 +155,40 @@
         return '$' + Number(valor).toFixed(2);
     }
 
+    function crearPortada(url, titulo) {
+        const portada = document.createElement('div');
+        portada.className = 'oferta-portada';
+        let urlSegura = null;
+        if (url) {
+            try {
+                const candidata = new URL(url, window.location.origin);
+                if (candidata.protocol === 'https:' || candidata.protocol === 'http:') {
+                    urlSegura = candidata.href;
+                }
+            } catch (error) {
+                console.warn('Se omitio una portada con URL no valida.', error);
+            }
+        }
+
+        if (!urlSegura) {
+            agregarElemento(portada, 'span', '▶', 'oferta-portada-respaldo');
+            return portada;
+        }
+
+        const imagen = document.createElement('img');
+        imagen.src = urlSegura;
+        imagen.alt = 'Portada de ' + titulo;
+        imagen.loading = 'lazy';
+        imagen.addEventListener('error', function() {
+            const respaldo = document.createElement('span');
+            respaldo.className = 'oferta-portada-respaldo';
+            respaldo.textContent = '▶';
+            imagen.replaceWith(respaldo);
+        }, { once: true });
+        portada.appendChild(imagen);
+        return portada;
+    }
+
     // Consultar los endpoints REST de Spring.
     async function cargarVideojuegos() {
         const ofertas = document.getElementById('lista-ofertas');
@@ -143,38 +217,48 @@
 
             datos.forEach(function(juego) {
                 const tarjeta = document.createElement('article');
-                tarjeta.className = 'card';
+                tarjeta.className = ofertas ? 'card oferta-card' : 'card';
 
-                agregarElemento(tarjeta, 'div',
+                if (ofertas) {
+                    tarjeta.appendChild(crearPortada(juego.imagen_url, juego.titulo));
+                    const contenido = document.createElement('div');
+                    contenido.className = 'oferta-card-contenido';
+                    tarjeta.appendChild(contenido);
+                }
+                const cuerpo = ofertas
+                    ? tarjeta.querySelector('.oferta-card-contenido')
+                    : tarjeta;
+
+                agregarElemento(cuerpo, 'div',
                     ofertas ? '-' + juego.descuento + '%' : 'PROXIMAMENTE',
                     'eyebrow');
 
-                agregarElemento(tarjeta, 'h2', juego.titulo);
+                agregarElemento(cuerpo, 'h2', juego.titulo);
 
-                agregarElemento(tarjeta, 'p',
+                agregarElemento(cuerpo, 'p',
                     juego.plataforma || 'Plataforma por confirmar');
 
                 if (ofertas) {
-                    agregarElemento(tarjeta, 'del',
+                    agregarElemento(cuerpo, 'del',
                         dinero(juego.precio_original));
 
-                    const precio = agregarElemento(tarjeta, 'h2',
+                    const precio = agregarElemento(cuerpo, 'h2',
                         dinero(juego.precio_oferta));
 
                     precio.style.color = 'var(--amarillo)';
 
-                    agregarElemento(tarjeta, 'p',
+                    agregarElemento(cuerpo, 'p',
                         'Existencias: ' + juego.stock);
 
-                    const enlace = agregarElemento(tarjeta, 'a',
+                    const enlace = agregarElemento(cuerpo, 'a',
                         'VER CATALOGO', 'btn');
 
                     enlace.href =
                         '${pageContext.request.contextPath}/catalogo';
                 } else {
-                    agregarElemento(tarjeta, 'p', juego.descripcion);
+                    agregarElemento(cuerpo, 'p', juego.descripcion);
 
-                    agregarElemento(tarjeta, 'span',
+                    agregarElemento(cuerpo, 'span',
                         juego.fecha_lanzamiento ||
                         'Fecha por confirmar', 'pendiente');
                 }

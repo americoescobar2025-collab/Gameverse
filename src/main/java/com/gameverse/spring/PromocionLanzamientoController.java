@@ -15,6 +15,11 @@ public class PromocionLanzamientoController {
         this.service = service;
     }
 
+    @GetMapping("/destacados")
+    public List<Map<String, Object>> destacados() {
+        return service.listarDestacados();
+    }
+
     // Endpoint REST para ofertas disponibles.
     @GetMapping("/ofertas")
     public List<Map<String, Object>> ofertas() {

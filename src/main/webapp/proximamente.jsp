@@ -8,8 +8,10 @@
     <title>Gameverse | Próximos lanzamientos</title>
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/assets/css/gameverse.css">
+    <link rel="stylesheet"
+          href="${pageContext.request.contextPath}/assets/css/cliente.css">
 </head>
-<body>
+<body class="cliente-page">
 
 <!-- Navegacion principal del sistema -->
 <%@ include file="/WEB-INF/views/cliente-header.jspf" %>

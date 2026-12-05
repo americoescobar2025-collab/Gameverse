@@ -91,4 +91,27 @@ class AdminModuleServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> service.guardar(juego));
     }
+
+    @Test
+    void videojuegoRechazaPlataformasQueSuperanElLimiteDeBaseDeDatos() {
+        AdminVideojuegoRepository repository =
+                new AdminVideojuegoRepository(null) {
+                    @Override
+                    public int crear(AdminVideojuego juego) {
+                        throw new AssertionError("No debe persistir datos invalidos.");
+                    }
+                };
+        AdminVideojuegoService service =
+                new AdminVideojuegoService(repository);
+        AdminVideojuego juego = new AdminVideojuego();
+        juego.setTitulo("Videojuego");
+        juego.setDescripcion("Descripcion suficientemente larga");
+        juego.setPrecio(BigDecimal.ONE);
+        juego.setStock(1);
+        juego.setPlataforma("P".repeat(51));
+        juego.setIdCategoria(1);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.guardar(juego));
+    }
 }

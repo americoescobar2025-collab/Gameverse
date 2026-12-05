@@ -9,8 +9,10 @@
     <link rel="stylesheet" href="<c:url value='/assets/css/gameverse.css'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/modulos.css'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/admin.css'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/cliente.css'/>">
 </head>
 <body class="admin-page">
+<%@ include file="/WEB-INF/views/cliente-header.jspf" %>
 <main class="admin-contenido admin-formulario">
     <h1><c:choose><c:when test="${modo == 'editar'}">Editar videojuego</c:when><c:otherwise>Nuevo videojuego</c:otherwise></c:choose></h1>
     <c:if test="${not empty error}"><div class="admin-mensaje error"><c:out value="${error}"/></div></c:if>
@@ -28,7 +30,22 @@
         <label>Descripción *</label><textarea name="descripcion" required minlength="10" maxlength="500"><c:out value="${juego.descripcion}"/></textarea>
         <label>Precio *</label><input name="precio" type="number" required min="0.01" step="0.01" value="<c:out value='${juego.precio}'/>">
         <label>Stock *</label><input name="stock" type="number" required min="0" step="1" value="<c:out value='${juego.stock}'/>">
-        <label>Plataforma</label><input name="plataforma" maxlength="50" value="<c:out value='${juego.plataforma}'/>">
+        <fieldset class="admin-plataformas">
+            <legend>Plataforma</legend>
+            <p id="ayudaPlataformas" class="admin-plataformas-ayuda">
+                Selecciona una o varias opciones. Limite de 50 caracteres.
+            </p>
+            <div class="admin-plataformas-opciones">
+                <c:forEach var="opcionPlataforma" items="${plataformasDisponibles}">
+                    <label class="admin-plataforma-opcion">
+                        <input type="checkbox" name="plataforma"
+                               value="<c:out value='${opcionPlataforma}'/>"
+                               <c:if test="${plataformasSeleccionadas.contains(opcionPlataforma)}">checked</c:if>>
+                        <span><c:out value="${opcionPlataforma}"/></span>
+                    </label>
+                </c:forEach>
+            </div>
+        </fieldset>
         <label>Desarrollador</label><input name="desarrollador" maxlength="100" value="<c:out value='${juego.desarrollador}'/>">
         <label>Fecha de lanzamiento</label><input name="fechaLanzamiento" type="date" value="<c:out value='${juego.fechaLanzamiento}'/>">
         <label>URL de portada</label><input name="imagenUrl" type="url" value="<c:out value='${juego.imagenUrl}'/>">
@@ -48,5 +65,34 @@
         </div>
     </form>
 </main>
+<script>
+(() => {
+    const opciones = Array.from(
+        document.querySelectorAll('.admin-plataforma-opcion input')
+    );
+    const ayuda = document.getElementById('ayudaPlataformas');
+    const limite = 50;
+
+    opciones.forEach(opcion => {
+        opcion.addEventListener('change', () => {
+            const seleccionadas = opciones.filter(item => item.checked);
+            const longitud = seleccionadas
+                .map(item => item.value)
+                .join(' / ')
+                .length;
+
+            if (longitud > limite) {
+                opcion.checked = false;
+                ayuda.textContent = 'La seleccion supera el limite de 50 caracteres.';
+                ayuda.classList.add('error');
+                return;
+            }
+
+            ayuda.textContent = 'Selecciona una o varias opciones. Limite de 50 caracteres.';
+            ayuda.classList.remove('error');
+        });
+    });
+})();
+</script>
 </body>
 </html>

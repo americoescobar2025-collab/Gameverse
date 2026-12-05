@@ -8,19 +8,10 @@
     <title>Gameverse | Usuarios</title>
     <link rel="stylesheet" href="<c:url value='/assets/css/gameverse.css'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/admin.css'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/cliente.css'/>">
 </head>
 <body class="admin-page">
-<header class="barra-navegacion">
-    <a class="marca" href="<c:url value='/admin'/>">GAME<span>VERSE</span> ADMIN</a>
-    <nav>
-        <a href="<c:url value='/admin'/>">Panel</a>
-        <a href="<c:url value='/admin/inventario'/>">Inventario</a>
-        <a href="<c:url value='/admin/categorias'/>">Categorías</a>
-        <a href="<c:url value='/admin'/>#ventas">Ventas</a>
-        <a class="activo" href="<c:url value='/admin/usuarios'/>">Usuarios</a>
-        <a href="<c:url value='/logout'/>">Cerrar sesión</a>
-    </nav>
-</header>
+<%@ include file="/WEB-INF/views/cliente-header.jspf" %>
 
 <main class="admin-contenido">
     <div class="admin-cabecera">
