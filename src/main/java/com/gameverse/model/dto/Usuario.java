@@ -12,6 +12,7 @@ public class Usuario {
     private String correo;
     private boolean activo;
     private String passwordHash;
+    private String rol = "CLIENTE";
 
     public Usuario() {}
 
@@ -37,5 +38,10 @@ public class Usuario {
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public String getRol() { return rol; }
+    public void setRol(String rol) {
+        this.rol = rol == null ? "CLIENTE" : rol;
     }
 }

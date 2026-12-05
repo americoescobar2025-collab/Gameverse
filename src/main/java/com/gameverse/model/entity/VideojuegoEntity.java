@@ -28,6 +28,9 @@ public class VideojuegoEntity {
     @Column(name = "imagen_url")
     private String imagenUrl;
 
+    @Column(name = "activo", nullable = false)
+    private Boolean activo = true;
+
     @ManyToOne
     @JoinColumn(name = "id_categoria")
     private CategoriaEntity categoria;
@@ -81,6 +84,14 @@ public class VideojuegoEntity {
 
     public void setImagenUrl(String imagenUrl) {
         this.imagenUrl = imagenUrl;
+    }
+
+    public Boolean getActivo() {
+        return activo;
+    }
+
+    public void setActivo(Boolean activo) {
+        this.activo = activo;
     }
 
     public CategoriaEntity getCategoria() {

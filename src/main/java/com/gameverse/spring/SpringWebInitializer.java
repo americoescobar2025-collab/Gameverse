@@ -20,6 +20,6 @@ public class SpringWebInitializer
     // Separa las rutas Spring de los servlets existentes.
     @Override
     protected String[] getServletMappings() {
-        return new String[]{"/spring/*"};
+        return new String[]{"/spring/*", "/admin", "/admin/*"};
     }
 }

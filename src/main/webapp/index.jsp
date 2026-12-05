@@ -23,6 +23,7 @@
     <a href="${pageContext.request.contextPath}/#modulos">Módulos</a>
     <a href="${pageContext.request.contextPath}/proximamente.jsp">Próximamente</a>
     <a href="${pageContext.request.contextPath}/ofertas.jsp">Ofertas</a>
+    <a href="${pageContext.request.contextPath}/admin">Administración</a>
     <a href="${pageContext.request.contextPath}/login">Iniciar sesión</a>
 </nav>
 </header>

@@ -16,6 +16,9 @@ public class CategoriaEntity {
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
+    @Column(name = "descripcion")
+    private String descripcion;
+
     @OneToMany(mappedBy = "categoria")
     private List<VideojuegoEntity> videojuegos;
 
@@ -36,6 +39,14 @@ public class CategoriaEntity {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
     }
 
     public List<VideojuegoEntity> getVideojuegos() {

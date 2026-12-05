@@ -37,7 +37,7 @@ public class UsuarioDAO {
         List<Usuario> usuarios = new ArrayList<>();
 
         String sql =
-                "SELECT id_usuario, nombre, correo, activo " +
+                "SELECT id_usuario, nombre, correo, activo, rol " +
                         "FROM usuarios ORDER BY id_usuario";
 
         try (Connection conn = DatabaseConfig.getConnection();
@@ -61,7 +61,7 @@ public class UsuarioDAO {
     public Optional<Usuario> obtenerPorId(int id) throws SQLException {
 
         String sql =
-                "SELECT id_usuario, nombre, correo, activo " +
+                "SELECT id_usuario, nombre, correo, activo, rol " +
                         "FROM usuarios WHERE id_usuario = ?";
 
         try (Connection conn = DatabaseConfig.getConnection();
@@ -90,7 +90,7 @@ public class UsuarioDAO {
             throws SQLException {
 
         String sql =
-                "SELECT id_usuario, nombre, correo, activo, password_hash " +
+                "SELECT id_usuario, nombre, correo, activo, rol, password_hash " +
                         "FROM usuarios WHERE correo = ?";
 
         try (Connection conn = DatabaseConfig.getConnection();
@@ -143,8 +143,8 @@ public class UsuarioDAO {
 
         String sql =
                 "INSERT INTO usuarios " +
-                        "(nombre, correo, password_hash) " +
-                        "VALUES (?, ?, ?)";
+                        "(nombre, correo, password_hash, rol) " +
+                        "VALUES (?, ?, ?, 'CLIENTE')";
 
         try (Connection conn = DatabaseConfig.getConnection();
              PreparedStatement ps = conn.prepareStatement(
@@ -209,11 +209,17 @@ public class UsuarioDAO {
      */
     private Usuario mapear(ResultSet rs) throws SQLException {
 
-        return new Usuario(
+        Usuario usuario = new Usuario(
                 rs.getInt("id_usuario"),
                 rs.getString("nombre"),
                 rs.getString("correo"),
                 rs.getBoolean("activo")
         );
+        try {
+            usuario.setRol(rs.getString("rol"));
+        } catch (SQLException ignored) {
+            usuario.setRol("CLIENTE");
+        }
+        return usuario;
     }
 }
